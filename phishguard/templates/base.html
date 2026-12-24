@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071426">
+    <title>{% block title %}PhishGuard{% endblock %} · PhishGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    {% block head %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+  </head>
+  <body data-page="{{ active_page }}">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('pages.dashboard') }}" aria-label="PhishGuard dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2 19 6v5.3c0 4.5-2.9 7.7-7 9.5-4.1-1.8-7-5-7-9.5V6l7-2.8Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>PHISH<span class="brand-accent">GUARD</span><small>THREAT AWARENESS</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Main navigation">
+        <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('pages.dashboard') }}">Dashboard</a>
+        <a class="nav-link {% if active_page == 'scanner' %}active{% endif %}" href="{{ url_for('pages.scanner') }}">URL Scanner</a>
+        <a class="nav-link {% if active_page == 'history' %}active{% endif %}" href="{{ url_for('pages.history') }}">Scan History</a>
+        <a class="nav-link {% if active_page == 'analytics' %}active{% endif %}" href="{{ url_for('pages.analytics') }}">Analytics</a>
+        <a class="nav-link {% if active_page == 'awareness' %}active{% endif %}" href="{{ url_for('pages.awareness') }}">Awareness</a>
+        <a class="nav-link {% if active_page == 'quiz' %}active{% endif %}" href="{{ url_for('pages.quiz') }}">Quiz</a>
+        <a class="nav-link {% if active_page == 'reports' %}active{% endif %}" href="{{ url_for('pages.reports') }}">Reports</a>
+        <a class="nav-link {% if active_page == 'about' %}active{% endif %}" href="{{ url_for('pages.about') }}">About</a>
+      </nav>
+      <span class="system-status"><i></i> LOCAL ANALYSIS</span>
+    </header>
+    <main class="main-shell">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <span>PHISHGUARD <span class="footer-divider">/</span> SECURITY AWARENESS</span>
+      <span>Heuristic analysis only · Submitted links are never opened</span>
+    </footer>
+  </body>
+</html>

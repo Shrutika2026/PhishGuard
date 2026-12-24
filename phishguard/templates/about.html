@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}About PhishGuard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> PROJECT OVERVIEW</p>
+    <h1>About <span>PhishGuard</span></h1>
+    <p class="page-subtitle">A local phishing detection and awareness system built to explain common URL warning signals.</p>
+  </div>
+</section>
+
+<section class="about-grid">
+  <article class="panel about-story">
+    <p class="eyebrow">THE PROJECT</p>
+    <h2>Awareness, backed by transparent checks</h2>
+    <p>PhishGuard combines a rule-based URL scanner with local scan history, database-backed analytics, short learning guidance, and a scored awareness quiz. It is designed as a learning tool: the interface shows why a URL received its score instead of presenting the result as certainty.</p>
+    <p>Scans and quiz results are stored in the application’s local SQLite database. The application does not automatically request, resolve, or open submitted websites.</p>
+  </article>
+  <article class="panel about-facts">
+    <p class="eyebrow">DETECTION SIGNALS</p>
+    <ul class="signal-list">
+      <li>Raw IP addresses and embedded URL credentials</li>
+      <li>Known link-shortening domains and punycode labels</li>
+      <li>Unusually long URLs or many hostname subdomains</li>
+      <li>Unencrypted HTTP and sensitive-account wording</li>
+    </ul>
+  </article>
+  <article class="panel about-limitations">
+    <span class="notice-symbol" aria-hidden="true">!</span>
+    <div><p class="eyebrow">IMPORTANT LIMITATION</p><h2>Heuristic-based, not a guarantee</h2><p>The detector uses patterns and simple rules. It does not consult live threat-intelligence feeds, verify website ownership, or determine whether a page is malicious. A low score does not prove that a website is safe.</p></div>
+  </article>
+</section>
+<div class="awareness-actions">
+  <a class="button button-primary" href="{{ url_for('pages.scanner') }}">Scan a URL</a>
+  <a class="button button-secondary" href="{{ url_for('pages.awareness') }}">Visit awareness center</a>
+</div>
+{% endblock %}

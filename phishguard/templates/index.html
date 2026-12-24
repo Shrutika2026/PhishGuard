@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> SECURITY OVERVIEW</p>
+    <h1>Threat <span>dashboard</span></h1>
+    <p class="page-subtitle">A clear view of your URL checks and risk signals.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('pages.scanner') }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    Scan a URL
+  </a>
+</section>
+
+<section class="metric-grid" aria-label="Scan summary">
+  <article class="metric-card">
+    <div class="metric-top"><span>Total scans</span><span class="metric-icon blue">⌁</span></div>
+    <p class="metric-value">{{ metrics.total_scans }}</p>
+    <p class="metric-caption">URLs analyzed by this app</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>High risk</span><span class="metric-icon red">!</span></div>
+    <p class="metric-value">{{ metrics.risk_counts['high-risk'] }}</p>
+    <p class="metric-caption">Scans with stronger warning signals</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Suspicious</span><span class="metric-icon amber">◉</span></div>
+    <p class="metric-value">{{ metrics.risk_counts.suspicious }}</p>
+    <p class="metric-caption">Scans worth a closer look</p>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Average risk score</span><span class="metric-icon cyan">↗</span></div>
+    <p class="metric-value">{% if metrics.average_score is not none %}{{ metrics.average_score }}<small>/100</small>{% else %}<span class="metric-empty">—</span>{% endif %}</p>
+    <p class="metric-caption">Calculated from saved scans</p>
+    <canvas id="average-score-chart" class="score-spark" aria-label="Average risk score visualization"></canvas>
+    <p class="chart-empty score-empty" data-empty-for="average-score-chart" hidden>No scan data</p>
+  </article>
+</section>
+
+<section class="chart-grid dashboard-charts">
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><p class="eyebrow">DATABASE BREAKDOWN</p><h2>Risk distribution</h2></div></div>
+    <div class="chart-body chart-doughnut"><canvas id="risk-distribution-chart" aria-label="Risk distribution doughnut chart"></canvas></div>
+    <p class="chart-empty" data-empty-for="risk-distribution-chart" hidden>No scan records are available for this chart yet.</p>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><p class="eyebrow">LAST 14 DAYS</p><h2>Daily scan activity</h2></div></div>
+    <div class="chart-body"><canvas id="daily-activity-chart" aria-label="Daily scan activity line chart"></canvas></div>
+    <p class="chart-empty" data-empty-for="daily-activity-chart" hidden>No scan activity is available for this period.</p>
+  </article>
+</section>
+
+<section class="panel recent-panel">
+  <div class="panel-heading">
+    <div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent scans</h2></div>
+    <a class="text-link" href="{{ url_for('pages.history') }}">View scan history <span aria-hidden="true">→</span></a>
+  </div>
+  {% if recent_scans %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>URL</th><th>Risk level</th><th>Score</th><th>Scanned</th></tr></thead>
+      <tbody>
+      {% for scan in recent_scans %}
+        <tr>
+          <td class="url-cell" title="{{ scan.url }}">{{ scan.hostname }}</td>
+          <td><span class="risk-badge risk-{{ scan.risk_level }}">{{ scan.risk_level|replace('-', ' ') }}</span></td>
+          <td class="score-cell">{{ scan.score }}<span>/100</span></td>
+          <td class="muted-cell">{{ scan.scanned_at }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon" aria-hidden="true">⌁</span>
+    <h3>No scans yet</h3>
+    <p>Run your first URL check to see real scan activity here.</p>
+    <a class="button button-secondary" href="{{ url_for('pages.scanner') }}">Open URL scanner</a>
+  </div>
+  {% endif %}
+</section>
+
+<aside class="notice-card">
+  <span class="notice-symbol" aria-hidden="true">i</span>
+  <p><strong>About these results</strong> PhishGuard uses a rule-based heuristic detector. A low score does not guarantee a website is safe.</p>
+</aside>
+<script id="dashboard-chart-data" type="application/json">{{ dashboard_charts|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

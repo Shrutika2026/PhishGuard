@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}URL Scanner{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> LINK INSPECTION</p>
+    <h1>URL <span>scanner</span></h1>
+    <p class="page-subtitle">Check a link for common phishing signals before you open it.</p>
+  </div>
+</section>
+
+<section class="panel scanner-panel">
+  <form id="scan-form">
+    <label for="url-input" class="field-label">Paste a URL to analyze</label>
+    <div class="scan-input-row">
+      <span class="input-prefix" aria-hidden="true">⌁</span>
+      <input id="url-input" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com" required>
+      <button id="scan-button" class="button button-primary" type="submit">
+        <span>Analyze URL</span><span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <p class="field-hint">You can enter a domain without “https://”. PhishGuard will not visit or fetch the submitted site.</p>
+  </form>
+
+  <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
+  <section id="scan-result" class="result-panel" aria-live="polite" hidden>
+    <div class="result-heading">
+      <div><p class="eyebrow">ASSESSMENT</p><h2 id="risk-title"></h2></div>
+      <span id="risk-score" class="score-ring"></span>
+    </div>
+    <p id="scanned-url" class="scanned-url"></p>
+    <ul id="risk-reasons" class="reason-list"></ul>
+    <p class="disclaimer">This heuristic assessment is not a guarantee. When in doubt, don’t enter personal or payment information.</p>
+  </section>
+  <div class="scanner-footnote"><span class="status-pulse"></span> Analysis runs locally against URL patterns. No website is opened.</div>
+</section>
+
+<div class="page-inline-link"><span>Want to review previous checks?</span><a class="text-link" href="{{ url_for('pages.history') }}">Open scan history →</a></div>
+{% endblock %}

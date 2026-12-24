@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> DATA INSIGHTS</p>
+    <h1>Security <span>analytics</span></h1>
+    <p class="page-subtitle">Every chart is calculated from scans and quiz attempts saved in your local database.</p>
+  </div>
+</section>
+
+<section class="chart-grid analytics-charts">
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><p class="eyebrow">MEAN SCORE PER CATEGORY</p><h2>Risk comparison</h2></div></div>
+    <div class="chart-body"><canvas id="risk-comparison-chart" aria-label="Average risk score by risk category bar chart"></canvas></div>
+    <p class="chart-empty" data-empty-for="risk-comparison-chart" hidden>No saved scans are available for this comparison.</p>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><p class="eyebrow">REASONS RECORDED BY THE DETECTOR</p><h2>Detection indicators</h2></div></div>
+    <div class="chart-body chart-indicators"><canvas id="indicator-chart" aria-label="Detection indicator breakdown bar chart"></canvas></div>
+    <p class="chart-empty" data-empty-for="indicator-chart" hidden>No detection indicators have been recorded yet.</p>
+  </article>
+  <article class="panel chart-panel chart-wide">
+    <div class="panel-heading">
+      <div><p class="eyebrow">SAVED QUIZ RESULTS</p><h2>Quiz performance</h2></div>
+      <span class="chart-summary">{% if quiz_metrics.attempts %}{{ quiz_metrics.attempts }} attempt{% if quiz_metrics.attempts != 1 %}s{% endif %} · {{ quiz_metrics.average_score }}% average{% else %}No completed attempts{% endif %}</span>
+    </div>
+    <div class="chart-body chart-quiz"><canvas id="quiz-performance-chart" aria-label="Quiz score per completed attempt line chart"></canvas></div>
+    <p class="chart-empty" data-empty-for="quiz-performance-chart" hidden>Complete the phishing quiz to build this chart from your saved results.</p>
+  </article>
+</section>
+<script id="analytics-chart-data" type="application/json">{{ chart_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

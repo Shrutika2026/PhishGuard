@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Phishing Quiz{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> PRACTICE SAFE DECISIONS</p>
+    <h1>Phishing <span>quiz</span></h1>
+    <p class="page-subtitle">Answer practical scenarios. Your score is checked on the server and saved locally.</p>
+  </div>
+  <a class="text-link" href="{{ url_for('pages.analytics') }}">View quiz performance →</a>
+</section>
+
+{% if error %}
+<p class="form-error" role="alert">{{ error }}</p>
+{% endif %}
+
+{% if quiz_result %}
+<section class="quiz-result-panel panel" aria-live="polite">
+  <div class="quiz-score">
+    <span class="quiz-score-value">{{ quiz_result.score }}%</span>
+    <div><p class="eyebrow">ATTEMPT SAVED</p><h2>{{ quiz_result.correct_answers }} of {{ quiz_result.total_questions }} correct</h2><p>Your result is stored locally for the quiz performance chart.</p></div>
+  </div>
+  <div class="score-track" role="img" aria-label="Quiz score {{ quiz_result.score }} percent"><span style="width: {{ quiz_result.score }}%"></span></div>
+  <div class="quiz-feedback">
+    {% for item in quiz_result.feedback %}
+    <article class="feedback-item {% if item.is_correct %}feedback-correct{% else %}feedback-incorrect{% endif %}">
+      <div class="feedback-title"><span>{{ "%02d"|format(loop.index) }}</span><strong>{{ item.prompt }}</strong><b>{% if item.is_correct %}Correct{% else %}Review{% endif %}</b></div>
+      {% if not item.is_correct %}<p><strong>Your answer:</strong> {{ item.selected_answer }}<br><strong>Best answer:</strong> {{ item.correct_answer }}</p>{% endif %}
+      <p>{{ item.explanation }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <a class="button button-secondary" href="{{ url_for('pages.quiz') }}">Try the quiz again</a>
+</section>
+{% else %}
+<form class="quiz-form" action="{{ url_for('pages.quiz') }}" method="post">
+  {% for question in questions %}
+  <fieldset class="panel quiz-question">
+    <legend><span class="question-number">{{ "%02d"|format(loop.index) }}</span>{{ question.prompt }}</legend>
+    <div class="quiz-options">
+    {% for option in question.options %}
+      <label class="quiz-option">
+        <input type="radio" name="{{ question.id }}" value="{{ loop.index0 }}" required>
+        <span class="radio-mark" aria-hidden="true"></span>
+        <span>{{ option }}</span>
+      </label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="quiz-submit-row">
+    <p>Your answers are scored by this app. No website is opened.</p>
+    <button class="button button-primary" type="submit">Submit answers <span aria-hidden="true">→</span></button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

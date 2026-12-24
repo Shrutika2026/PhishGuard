@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Awareness Center{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> LEARN TO SPOT THE SIGNS</p>
+    <h1>Awareness <span>center</span></h1>
+    <p class="page-subtitle">A few practical habits can make phishing attempts easier to recognize.</p>
+  </div>
+</section>
+
+<section class="awareness-grid">
+  <article class="panel lesson-card">
+    <span class="lesson-number">01</span>
+    <p class="eyebrow">CHECK THE SENDER</p>
+    <h2>Look past the display name</h2>
+    <p>Expand the sender details and read the complete address. Watch for look-alike spellings, extra words, or a reply address that does not match the organization.</p>
+    <div class="lesson-tip"><strong>Safer habit</strong><span>Start a new message or use a known phone number when you need to verify a request.</span></div>
+  </article>
+  <article class="panel lesson-card">
+    <span class="lesson-number">02</span>
+    <p class="eyebrow">INSPECT THE DESTINATION</p>
+    <h2>Pause before opening links</h2>
+    <p>On a computer, hover to preview a link; on a phone, use the link preview if available. Compare the domain carefully. Shortened links hide their final destination.</p>
+    <div class="lesson-tip"><strong>Safer habit</strong><span>Open the official app or type a trusted address yourself instead of following an unexpected link.</span></div>
+  </article>
+  <article class="panel lesson-card">
+    <span class="lesson-number">03</span>
+    <p class="eyebrow">NOTICE THE PRESSURE</p>
+    <h2>Urgency is a warning sign</h2>
+    <p>Threats of account closure, surprise refunds, gift cards, or urgent payment changes are designed to make you act before you verify.</p>
+    <div class="lesson-tip"><strong>Safer habit</strong><span>Slow down and confirm important requests through a separate, trusted channel.</span></div>
+  </article>
+  <article class="panel lesson-card">
+    <span class="lesson-number">04</span>
+    <p class="eyebrow">PROTECT YOUR CREDENTIALS</p>
+    <h2>Keep passwords and codes private</h2>
+    <p>Legitimate support teams should not ask you to disclose your password or one-time sign-in code. A familiar logo does not make a request authentic.</p>
+    <div class="lesson-tip"><strong>Safer habit</strong><span>Use a password manager and multi-factor authentication; never approve an unexpected sign-in prompt.</span></div>
+  </article>
+  <article class="panel lesson-card">
+    <span class="lesson-number">05</span>
+    <p class="eyebrow">REMEMBER HTTPS</p>
+    <h2>A padlock is not a trust badge</h2>
+    <p>HTTPS encrypts a connection but does not prove who owns a website. Scam pages can also use encrypted connections.</p>
+    <div class="lesson-tip"><strong>Safer habit</strong><span>Check the domain and context, not only the lock icon or page design.</span></div>
+  </article>
+  <article class="panel lesson-card">
+    <span class="lesson-number">06</span>
+    <p class="eyebrow">REPORT &amp; RECOVER</p>
+    <h2>Act quickly if something feels wrong</h2>
+    <p>Use your organization’s reporting process. If you shared a password, change it from the official site and tell the appropriate support team.</p>
+    <div class="lesson-tip"><strong>Safer habit</strong><span>Do not forward suspicious links widely; report them using your trusted security channel.</span></div>
+  </article>
+</section>
+
+<aside class="notice-card awareness-disclaimer">
+  <span class="notice-symbol" aria-hidden="true">i</span>
+  <p><strong>Use judgment, not just a score.</strong> PhishGuard is educational and heuristic-based. Its scan result cannot guarantee that a URL or website is safe.</p>
+</aside>
+<div class="awareness-actions">
+  <a class="button button-primary" href="{{ url_for('pages.quiz') }}">Take the phishing quiz →</a>
+  <a class="button button-secondary" href="{{ url_for('pages.scanner') }}">Check a URL</a>
+</div>
+{% endblock %}

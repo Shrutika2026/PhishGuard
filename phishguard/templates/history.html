@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-line"></span> SAVED ACTIVITY</p>
+    <h1>Scan <span>history</span></h1>
+    <p class="page-subtitle">{{ history.total }} saved scan{% if history.total != 1 %}s{% endif %} · Stored locally on this device.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('pages.scanner') }}">＋ New scan</a>
+</section>
+
+<section class="panel history-panel">
+  <form class="filter-form" action="{{ url_for('pages.history') }}" method="get">
+    <label for="risk-filter">Filter by risk</label>
+    <select id="risk-filter" name="risk">
+      <option value="" {% if not history.risk_level %}selected{% endif %}>All results</option>
+      <option value="safe" {% if history.risk_level == 'safe' %}selected{% endif %}>Safe signals</option>
+      <option value="suspicious" {% if history.risk_level == 'suspicious' %}selected{% endif %}>Suspicious</option>
+      <option value="high-risk" {% if history.risk_level == 'high-risk' %}selected{% endif %}>High risk</option>
+    </select>
+    <button class="button button-secondary" type="submit">Apply filter</button>
+  </form>
+  {% if history.scans %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>URL</th><th>Risk level</th><th>Score</th><th>Detection notes</th><th>Scanned</th></tr></thead>
+      <tbody>
+      {% for scan in history.scans %}
+        <tr>
+          <td class="url-cell" title="{{ scan.url }}">{{ scan.url }}</td>
+          <td><span class="risk-badge risk-{{ scan.risk_level }}">{{ scan.risk_level|replace('-', ' ') }}</span></td>
+          <td class="score-cell">{{ scan.score }}<span>/100</span></td>
+          <td class="muted-cell reason-cell">{{ scan.reasons|join('; ') }}</td>
+          <td class="muted-cell">{{ scan.scanned_at }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <nav class="pagination" aria-label="History pages">
+    <span>Page {{ history.page }} of {{ history.pages }}</span>
+    <div>
+      {% if history.page > 1 %}
+        <a class="button button-secondary" href="{{ url_for('pages.history', page=history.page - 1, risk=history.risk_level) }}">← Previous</a>
+      {% endif %}
+      {% if history.page < history.pages %}
+        <a class="button button-secondary" href="{{ url_for('pages.history', page=history.page + 1, risk=history.risk_level) }}">Next →</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon" aria-hidden="true">◷</span>
+    <h3>{% if history.risk_level %}No matching scans{% else %}Your history is empty{% endif %}</h3>
+    <p>{% if history.risk_level %}Try a different risk filter.{% else %}Your completed URL checks will be saved here.{% endif %}</p>
+    <a class="button button-secondary" href="{{ url_for('pages.scanner') }}">Go to URL scanner</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
