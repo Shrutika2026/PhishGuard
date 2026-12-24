@@ -24,7 +24,7 @@ Open <http://127.0.0.1:5000>. Stop the development server with `Ctrl+C`.
 - `/history` — Browse saved scans and filter by risk level.
 - `/analytics` — Compare scan risks, detector reasons, and saved quiz scores.
 - `/awareness` — Practical guidance for spotting phishing attempts.
-- `/quiz` — Complete a server-scored awareness quiz; attempts are stored locally.
+- `/quiz` — Answer six server-scored questions selected from a rotating question bank; questions do not repeat until the bank cycles, and attempts are stored locally.
 - `/reports` — Review database totals and download scan rows as CSV.
 - `/about` — Project scope, detection signals, and limitations.
 

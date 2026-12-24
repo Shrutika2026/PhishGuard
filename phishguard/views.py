@@ -12,6 +12,7 @@ from flask import (
     current_app,
     render_template,
     request,
+    session,
 )
 
 from phishguard.database import (
@@ -26,7 +27,7 @@ from phishguard.database import (
     iter_scan_records,
     save_quiz_attempt,
 )
-from phishguard.quiz import get_public_questions, grade_quiz
+from phishguard.quiz import get_next_question_ids, get_public_questions, grade_quiz
 
 pages = Blueprint("pages", __name__)
 
@@ -174,6 +175,34 @@ def export_scan_report():
     )
 
 
+def _quiz_session_ids(key: str) -> list[str]:
+    value = session.get(key, [])
+    if not isinstance(value, list):
+        return []
+    return [question_id for question_id in value if isinstance(question_id, str)]
+
+
+def _start_quiz() -> list[str]:
+    question_ids = get_next_question_ids(
+        _quiz_session_ids("quiz_used_question_ids"),
+        _quiz_session_ids("quiz_last_question_ids"),
+    )
+    session["quiz_question_ids"] = question_ids
+    return question_ids
+
+
+def _active_quiz_ids() -> list[str] | None:
+    question_ids = session.get("quiz_question_ids")
+    if not isinstance(question_ids, list):
+        return None
+    try:
+        get_public_questions(question_ids)
+    except ValueError:
+        session.pop("quiz_question_ids", None)
+        return None
+    return question_ids
+
+
 @pages.get("/awareness")
 def awareness():
     return render_template("awareness.html", active_page="awareness")
@@ -181,18 +210,35 @@ def awareness():
 
 @pages.route("/quiz", methods=["GET", "POST"])
 def quiz():
-    questions = get_public_questions()
     if request.method == "GET":
+        question_ids = _active_quiz_ids()
+        if question_ids is None:
+            question_ids = _start_quiz()
         return render_template(
             "quiz.html",
             active_page="quiz",
-            questions=questions,
+            questions=get_public_questions(question_ids),
             quiz_result=None,
             error=None,
         )
 
+    question_ids = _active_quiz_ids()
+    if question_ids is None:
+        question_ids = _start_quiz()
+        return (
+            render_template(
+                "quiz.html",
+                active_page="quiz",
+                questions=get_public_questions(question_ids),
+                quiz_result=None,
+                error="This quiz attempt expired. Please answer the questions below.",
+            ),
+            400,
+        )
+
+    questions = get_public_questions(question_ids)
     try:
-        result = grade_quiz(request.form.to_dict())
+        result = grade_quiz(request.form.to_dict(), question_ids)
     except ValueError as error:
         return (
             render_template(
@@ -204,6 +250,11 @@ def quiz():
             ),
             400,
         )
+
+    used_ids = _quiz_session_ids("quiz_used_question_ids")
+    session["quiz_used_question_ids"] = list(dict.fromkeys([*used_ids, *question_ids]))
+    session["quiz_last_question_ids"] = question_ids
+    session.pop("quiz_question_ids", None)
 
     attempt = save_quiz_attempt(
         current_app.config["DATABASE"],

@@ -1,9 +1,12 @@
+import json
 import os
+import re
 import tempfile
 import unittest
 
 from app import create_app
-from phishguard.database import get_quiz_metrics
+from phishguard.database import get_quiz_metrics, save_quiz_attempt, save_scan
+from phishguard.detection import analyze_url
 from phishguard.quiz import QUIZ_QUESTIONS
 
 
@@ -54,9 +57,12 @@ class FlaskApiTests(unittest.TestCase):
     def test_quiz_is_scored_server_side_and_saved(self):
         response = self.client.get("/quiz")
         self.assertNotIn(b"answer_index", response.data)
+        with self.client.session_transaction() as state:
+            question_ids = state["quiz_question_ids"]
+        questions_by_id = {question["id"]: question for question in QUIZ_QUESTIONS}
         answers = {
-            question["id"]: str(question["answer_index"])
-            for question in QUIZ_QUESTIONS
+            question_id: str(questions_by_id[question_id]["answer_index"])
+            for question_id in question_ids
         }
 
         result = self.client.post("/quiz", data=answers)
@@ -65,7 +71,34 @@ class FlaskApiTests(unittest.TestCase):
         self.assertIn(b"100%", result.data)
         self.assertEqual(get_quiz_metrics(self.database_path)["attempts"], 1)
 
+    def test_quiz_uses_new_questions_until_the_bank_cycles(self):
+        questions_by_id = {question["id"]: question for question in QUIZ_QUESTIONS}
+        seen_question_ids = set()
+
+        for _ in range(3):
+            self.assertEqual(self.client.get("/quiz").status_code, 200)
+            with self.client.session_transaction() as state:
+                question_ids = state["quiz_question_ids"]
+            self.assertEqual(len(question_ids), 6)
+            self.assertEqual(len(set(question_ids)), 6)
+            self.assertFalse(seen_question_ids.intersection(question_ids))
+
+            answers = {
+                question_id: str(questions_by_id[question_id]["answer_index"])
+                for question_id in question_ids
+            }
+            self.assertEqual(self.client.post("/quiz", data=answers).status_code, 200)
+            seen_question_ids.update(question_ids)
+
+        self.assertEqual(len(seen_question_ids), len(QUIZ_QUESTIONS))
+        self.assertEqual(self.client.get("/quiz").status_code, 200)
+        with self.client.session_transaction() as state:
+            next_question_ids = state["quiz_question_ids"]
+        self.assertEqual(len(next_question_ids), 6)
+        self.assertNotEqual(set(next_question_ids), set(question_ids))
+
     def test_quiz_rejects_missing_answers_without_saving_attempt(self):
+        self.client.get("/quiz")
         response = self.client.post("/quiz", data={"q1": "0"})
 
         self.assertEqual(response.status_code, 400)
@@ -80,6 +113,24 @@ class FlaskApiTests(unittest.TestCase):
         self.assertEqual(response.mimetype, "text/csv")
         self.assertIn(b"scan_id,url,hostname", response.data)
         self.assertIn(b"example.com", response.data)
+
+    def test_analytics_embeds_zero_risk_and_fifty_percent_quiz_data(self):
+        save_scan(self.database_path, analyze_url("https://example.com"))
+        save_quiz_attempt(self.database_path, correct_answers=3, total_questions=6)
+
+        response = self.client.get("/analytics")
+
+        match = re.search(
+            rb'<script id="analytics-chart-data" type="application/json">(.*?)</script>',
+            response.data,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(match)
+        chart_data = json.loads(match.group(1))
+        self.assertEqual(chart_data["riskComparison"]["values"], [0.0, None, None])
+        self.assertEqual(chart_data["riskComparison"]["counts"], [1, 0, 0])
+        self.assertEqual(chart_data["quizPerformance"]["values"], [50])
+        self.assertEqual(len(chart_data["quizPerformance"]["labels"]), 1)
 
     def test_scan_endpoint_returns_detection_result(self):
         response = self.client.post("/api/scan", json={"url": "https://example.com"})
